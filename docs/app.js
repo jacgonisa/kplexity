@@ -1,8 +1,10 @@
 import { fitKplexity, kplexityCurve, firstRise } from "./fit.js";
 import { fillStats, renderEvidence } from "./evidence.js";
 
-const COLORS = { Viridiplantae: "#228833", Vertebrates: "#4477AA", Invertebrates: "#CC6677", Fungi: "#AA4499" };
-const SHORT = { Viridiplantae: "plants", Vertebrates: "vertebr.", Invertebrates: "invertebr.", Fungi: "fungi" };
+const COLORS = { Viridiplantae: "#228833", Vertebrates: "#4477AA", Invertebrates: "#CC6677", Fungi: "#AA4499",
+                 Protists: "#DDCC77" };
+const SHORT = { Viridiplantae: "plants", Vertebrates: "vertebr.", Invertebrates: "invertebr.", Fungi: "fungi",
+                Protists: "protists" };
 const SPECIES_COLORS = ["#EE7733", "#009988", "#33BBEE", "#EE3377", "#BBBBBB"];
 const $ = id => document.getElementById(id);
 const dark = () => document.documentElement.dataset.theme === "dark";
@@ -363,7 +365,7 @@ fetch("data/dtol_reference.json")
     if (q.get("bg")) {
       shownClades.clear();
       const ALIAS = { plant: "Viridiplantae", plants: "Viridiplantae", vert: "Vertebrates", invert: "Invertebrates",
-                      fungus: "Fungi", none: null };
+                      fungus: "Fungi", protist: "Protists", protists: "Protists", none: null };
       q.get("bg").split(",").forEach(c => {
         c = c.trim().toLowerCase();
         const m = c in ALIAS ? ALIAS[c] : Object.keys(COLORS).find(x => x.toLowerCase().startsWith(c));

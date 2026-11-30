@@ -79,6 +79,9 @@ kplex schedule --genome-bp 3.1e9            # print the k list (to pass to Kplex
 Across 325 chromosome-level DToL genomes, 15 sketched values reproduce the full-ladder parameters with a median drift
 of 1.2% (15 evenly spaced values: 13.3%). On T2T-CHM13 (3.1 Gb, 20 threads) the 15-value sketch took 8 min against
 54 min for all 147 values, and its fit drifts 0.9% from the full one. Fewer than about 12 values is not reliable.
+Kplex counts several k values at once, as many as the thread budget (`-T`) and the free memory allow; each FastK job
+needs about 11 GB on a human genome, so these CHM13 runs (`-T 20`) ran 11–13 jobs at a time and the full ladder peaked
+at 135 GB. With less memory Kplex runs fewer jobs at once (or one, `-P 1`, in about 12 GB) and takes longer.
 
 ---
 
@@ -126,8 +129,9 @@ beyond the fitted range better in every one.
 ## Explore a curve in the browser
 
 **[jacgonisa.github.io/kplexity](https://jacgonisa.github.io/kplexity/)** fits a k-plexity curve and
-shows it against 322 chromosome-level Darwin Tree of Life genomes with the centromere-atlas repeat annotation
-(EDTA, TRASH), drawn as the median and 50% / 90% bands per clade (adjustable opacity; plants, vertebrates, invertebrates, fungi). Example curves are built in (Arabidopsis,
+shows it against the 325 chromosome-level Darwin Tree of Life genomes of the paper, with the centromere-atlas repeat annotation
+(EDTA, TRASH), drawn as the median and 50% / 90% bands per clade (adjustable opacity; plants, vertebrates, invertebrates, fungi,
+and the three protists as a small group of their own). Example curves are built in (Arabidopsis,
 human, barley, a ladybird, an oyster mushroom and *E. coli*), and the page has a light and a dark theme. Drop in the `.kplex.csv` from `kplex run` (or any `k, fraction`
 table); the fit runs in your browser and nothing is uploaded. You get the fitted parameters, where each one falls
 within each clade, and any of these species overlaid by name. A "Reading the parameters" tab shows, for each parameter,
