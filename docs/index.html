@@ -82,7 +82,7 @@
     </div>
     <div class="row">
       <label for="species">Species</label>
-      <input id="species" list="species-list" placeholder="type one of the 323 species…" autocomplete="off">
+      <input id="species" list="species-list" placeholder="type one of the 322 species…" autocomplete="off">
       <datalist id="species-list"></datalist>
       <button id="btn-species" type="button" class="secondary">Add</button>
     </div>
@@ -123,8 +123,8 @@
       left once chance collisions are gone: the plateau A, minus the near copies still shared, a share S at k0 that
       decays as <i>k</i> grows because a longer <i>k</i>-mer is more likely to span a difference between copies. In the
       explorer, the dashed curve is B·A and the shaded band between it and the fit is the near-copy term.</p>
-    <p class="muted small">Each reading below comes with the evidence behind it: the 323 reference genomes
-      (repeat content from EDTA for transposable elements and TRASH for satellites) and simulated 500-kb genomes
+    <p class="muted small">Each reading below comes with the evidence behind it: the 322 reference genomes
+      (repeat content from the centromere-atlas annotation: EDTA for transposable elements, TRASH for satellites) and simulated 500-kb genomes
       where the repeat content is known. Open a panel to see the plot. Once you load a curve, your value is
       drawn as a black line.</p>
     <dl>
@@ -180,8 +180,8 @@
         the explorer says so.
         <details data-plot="identical"><summary>Show the evidence</summary><div class="ev-plot"></div>
           <p class="ev-cap">Left: simulated genomes with 2–50% of their sequence in perfect tandem arrays of
-            300-bp units (filled), and 30% with other unit lengths (open); dashed line, equality. Very short units
-            (50–100 bp) give a lower 1 − A than their share. Right: 1 − A against
+            300-bp units (filled), and 30% with other unit lengths (open); dashed line, equality. At 30%, every unit
+            length (50–1,000 bp) gives 1 − A within 0.005 of the array share. Right: 1 − A against
             satellite content in the reference genomes.</p></details></dd>
 
       <dt>divergence · between near copies</dt>
@@ -203,9 +203,9 @@
 </main>
 
 <footer>
-  <p>Background: <span id="ref-n"></span> chromosome-level Darwin Tree of Life genomes with repeat annotation
-    (the genome set analysed in the paper; its three protists are not shown), exact <i>k</i>-mer totals (N-free),
-    fitted with the same kplexity model. A few curves stop between <i>k</i> = 142 and 150.</p>
+  <p>Background: <span id="ref-n"></span> chromosome-level Darwin Tree of Life genomes (the 325 analysed in the
+    paper, without their three protists) with the centromere-atlas repeat annotation (EDTA, TRASH), exact
+    <i>k</i>-mer totals (N-free), fitted with the same kplexity model. Three curves stop at <i>k</i> = 143–146.</p>
 </footer>
 
 <script type="module" src="app.js"></script>

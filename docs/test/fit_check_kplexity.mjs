@@ -1,7 +1,7 @@
 // Check the browser kplexity-model fitter against the Python one (kplex/model.py fit_kplexity).
 //   node docs/test/fit_check_kplexity.mjs          (--all: every reference curve instead of 30)
 // 1) 30 full DToL curves from data/dtol_reference.json (parameters fitted in Python, rounded to 4 d.p.; unweighted,
-//    as the reference fits were made, also for the few curves with missing k after 142)
+//    as the reference fits were made, also for the three curves that stop at k = 143-146)
 // 2) sketched curves (about 25 k, size-anchored; spacing-weighted fit) from test/sketch_fixture_kplexity.json
 // Pass: max relative difference in A, S, lam, k0, b <= 1% (floor 1e-3), or the JS fit's RSS no more than
 // 1e-3 (relative) above the Python fit's — the second covers near-flat directions (e.g. A against S when the curve

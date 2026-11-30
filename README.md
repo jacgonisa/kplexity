@@ -76,8 +76,8 @@ kplex run genome.fa --sketch 25 --fit       # more k, less drift
 kplex schedule --genome-bp 3.1e9            # print the k list (to pass to Kplex -k yourself)
 ```
 
-Across 326 annotated DToL genomes, 15 sketched values reproduce the full-ladder parameters with a median drift
-of 1.2% (15 evenly spaced values: 13.2%). On T2T-CHM13 (3.1 Gb, 20 threads) the 15-value sketch took 8 min against
+Across 325 chromosome-level DToL genomes, 15 sketched values reproduce the full-ladder parameters with a median drift
+of 1.2% (15 evenly spaced values: 13.3%). On T2T-CHM13 (3.1 Gb, 20 threads) the 15-value sketch took 8 min against
 54 min for all 147 values, and its fit drifts 0.9% from the full one. Fewer than about 12 values is not reliable.
 
 ---
@@ -118,7 +118,7 @@ still open at the largest *k* (very homogeneous repeats), `A` is an extrapolatio
 
 **Why the near-copy term.** A model with chance collisions and a plateau only (`B(k) · A`, three parameters)
 leaves a systematic residual that decays with *k*, as expected from diverged copies becoming distinct at longer *k*.
-Adding the term lowers the error in all 326 annotated DToL genomes (median 12-fold, by an amount that grows with `S`; lower AICc in every one) and predicts the curve
+Adding the term lowers the error in all 322 plant, animal and fungal DToL genomes (median 12-fold, by an amount that grows with `S`; lower AICc in every one) and predicts the curve
 beyond the fitted range better in every one.
 
 ---
@@ -126,8 +126,8 @@ beyond the fitted range better in every one.
 ## Explore a curve in the browser
 
 **[jacgonisa.github.io/kplexity](https://jacgonisa.github.io/kplexity/)** fits a k-plexity curve and
-shows it against 323 chromosome-level Darwin Tree of Life genomes with repeat annotation (median and 50% / 90%
-bands per clade, adjustable opacity; plants, vertebrates, invertebrates, fungi). Example curves are built in (Arabidopsis,
+shows it against 322 chromosome-level Darwin Tree of Life genomes with the centromere-atlas repeat annotation
+(EDTA, TRASH), drawn as the median and 50% / 90% bands per clade (adjustable opacity; plants, vertebrates, invertebrates, fungi). Example curves are built in (Arabidopsis,
 human, barley, a ladybird, an oyster mushroom and *E. coli*), and the page has a light and a dark theme. Drop in the `.kplex.csv` from `kplex run` (or any `k, fraction`
 table); the fit runs in your browser and nothing is uploaded. You get the fitted parameters, where each one falls
 within each clade, and any of these species overlaid by name. A "Reading the parameters" tab shows, for each parameter,
