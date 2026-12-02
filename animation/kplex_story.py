@@ -2,10 +2,15 @@
 
 Render:
     mamba run -n manim manim -qh animation/kplex_story.py KplexStory
+    cp media/videos/kplex_story/1080p60/KplexStory.mp4 animation/kplex_story.mp4
+    ffmpeg -i animation/kplex_story.mp4 -vf "fps=14,scale=900:-1:flags=lanczos,split[a][b];[a]palettegen[p];[b][p]paletteuse" animation/kplex_story.gif
 (uses a real curve and its kplexity-model fit: Abax parallelepipedus, chromosomes only)
+Pacing: every animation runs ANIM_SLOW times its nominal run_time and every pause lasts WAIT_SLOW times its nominal
+length (set below), so the timings in the scene code stay readable relative to each other.
 """
 import numpy as np
 from manim import *
+from manim.animation.animation import prepare_animation
 
 # real curve, odd k from 5 to 151 (Abax_parallelepipedus.chr.theoretical.csv, exact N-free T)
 DATA_K = np.arange(5, 152, 2)
@@ -30,6 +35,9 @@ CORAL = "#ef5350"
 GREEN = "#66bb6a"
 GREY = "#8899a6"
 
+ANIM_SLOW = 1.5   # animations
+WAIT_SLOW = 2.0   # pauses (reading time)
+
 
 def first_rise(x):
     """Chance-collision term B(k): (1 - e^-L) / L with L = 2 exp(-b (k - k0))."""
@@ -46,6 +54,15 @@ def kplexity(x):
 
 
 class KplexStory(Scene):
+    def play(self, *args, run_time=None, **kwargs):
+        anims = [prepare_animation(a) for a in args]
+        if run_time is None:
+            run_time = max(a.run_time for a in anims)
+        super().play(*anims, run_time=run_time * ANIM_SLOW, **kwargs)
+
+    def wait(self, duration=DEFAULT_WAIT_TIME, **kwargs):
+        super().wait(duration * WAIT_SLOW, **kwargs)
+
     def construct(self):
         self.camera.background_color = BG
         self.title_card()
@@ -291,12 +308,16 @@ class KplexStory(Scene):
 
     # ------------------------------------------------------------------ 6. outro
     def outro(self):
-        install = Text("pip install -e .", font="monospace", color=GREEN).scale(0.7)
+        lab = Text("install from Bioconda", font="sans-serif", color=GREY).scale(0.45)
+        install = Text("conda install -c conda-forge -c bioconda kplexity", font="monospace",
+                       color=GREEN).scale(0.7)
+        if install.width > 12.5:
+            install.scale_to_fit_width(12.5)
         gh = Text("github.com/jacgonisa/kplexity", font="sans-serif", color=GREY).scale(0.5)
-        grp = VGroup(install, gh).arrange(DOWN, buff=0.4).move_to(ORIGIN)
-        self.play(FadeIn(install, scale=1.1))
+        grp = VGroup(lab, install, gh).arrange(DOWN, buff=0.4).move_to(ORIGIN)
+        self.play(FadeIn(lab), FadeIn(install, scale=1.1))
         self.play(FadeIn(gh, shift=UP * 0.2))
-        self.wait(1.5)
+        self.wait(2.0)
         self.play(FadeOut(grp, self.header))
         self.wait(0.3)
 
