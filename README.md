@@ -18,7 +18,7 @@ rising as *k* grows long enough to tell diverged repeat copies apart:
 
 ## Install
 
-With conda, once the bioconda recipe is merged (submitted; until then, install from source below):
+With conda, from [Bioconda](https://anaconda.org/bioconda/kplexity) (Linux and macOS, x86-64 and ARM):
 
 ```bash
 conda install -c conda-forge -c bioconda kplexity

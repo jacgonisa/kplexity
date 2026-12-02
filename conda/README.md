@@ -7,6 +7,9 @@ is FastK 1.2 plus `Kplex.c`, so the two match). Kplex is installed as `$PREFIX/l
 `bin/`: on a case-insensitive file system (macOS) `bin/Kplex` and the `kplex` entry point are the same file. kplex looks
 there first and finds FastK and Histex in the environment's `bin/`, so a conda install needs no `KPLEX_BIN`.
 
+kplexity is on Bioconda from 0.4.1 ([bioconda-recipes#72194](https://github.com/bioconda/bioconda-recipes/pull/72194),
+merged 2026-12-02); the steps below were the first submission, and later versions follow from new tags (step 4).
+
 ## Submitting a release to bioconda
 
 1. Tag and release this repo: `git tag -a v{VERSION} -m "kplexity {VERSION}" && git push origin v{VERSION}`, then
