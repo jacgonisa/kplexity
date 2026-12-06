@@ -81,7 +81,8 @@ of 1.2% (15 evenly spaced values: 13.3%). On T2T-CHM13 (3.1 Gb, 20 threads) the 
 54 min for all 147 values, and its fit drifts 0.9% from the full one. Fewer than about 12 values is not reliable.
 Kplex counts several k values at once, as many as the thread budget (`-T`) and the free memory allow; each FastK job
 needs about 11 GB on a human genome, so these CHM13 runs (`-T 20`) ran 11–13 jobs at a time and the full ladder peaked
-at 135 GB. With less memory Kplex runs fewer jobs at once (or one, `-P 1`, in about 12 GB) and takes longer.
+at 135 GB. With less memory Kplex runs fewer jobs at once and takes longer (one job at a time needs about 12 GB; calling
+`Kplex` directly, `-P 1` forces that).
 
 ---
 
@@ -160,5 +161,12 @@ animation/    the explainer
 docs/         the browser explorer (GitHub Pages)
 conda/        the bioconda recipe
 ```
+
+## Licence and citation
+
+kplexity is released under the MIT licence (`LICENSE`). `Kplex` is built from our fork of
+[FASTK](https://github.com/thegenemyers/FASTK) by Gene Myers, which keeps FASTK's own BSD licence (`FASTK/LICENSE`).
+A paper describing kplexity is in preparation; until it is out, please cite this repository and the version you used
+(`kplex --version`).
 
 **Contact:** Jacob Gonzalez · [github.com/jacgonisa](https://github.com/jacgonisa)

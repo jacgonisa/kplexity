@@ -47,3 +47,30 @@ def test_run_toy_genome(tmp_path):
     # past the collisions, the 20 identical repeat copies keep all but one copy's k-mers non-distinct
     t51 = c.set_index("k").total_kmers[51]
     assert f[51] == pytest.approx(1 - (40_000 - 51 + 1 - 2000) / t51, abs=0.005)
+
+
+def test_chromosome_header_regex():
+    """--chromosomes-only keeps NCBI-style and chr1-style chromosome records, not organelles or unplaced sequence."""
+    import re
+    from kplex.kmers import DEFAULT_CHROM_REGEX
+    rx = re.compile(DEFAULT_CHROM_REGEX)
+    keep = [">chr1", ">Chr1", ">chrX", ">OZ221601.1 Rosa canina genome assembly, chromosome: 1",
+            ">CP116280.1 Arabidopsis thaliana chromosome 1", ">LG3"]
+    drop = [">chrM", ">ChrC", ">chrUn_KI270302v1", ">chr1_KI270706v1_random", ">chr22_KI270879v1_alt", ">scaffold_12"]
+    assert all(rx.search(h) for h in keep)
+    assert not any(rx.search(h) for h in drop)
+
+
+def test_kmc_counts_match_exact_positions(tmp_path):
+    """The KMC path reads the counts KMC prints; its totals are the exact number of k-mer positions."""
+    import shutil
+    if shutil.which("kmc") is None:
+        pytest.skip("kmc not installed")
+    runs = toy_fasta(tmp_path / "toy.fa")
+    prefix = tmp_path / "toy_kmc"
+    assert main(["run", str(tmp_path / "toy.fa"), "-o", str(prefix), "-k", "13,21,51", "--tool", "kmc", "-T", "2"]) == 0
+    c = pd.read_csv(f"{prefix}.kplex.csv").set_index("k")
+    for k in (13, 21, 51):
+        assert c.total_kmers[k] == sum(L - k + 1 for L in runs if L >= k)
+    assert 0 < c.unique_kmers[51] < c.total_kmers[51]
+    assert c.fraction_unique[51] == pytest.approx(1 - (40_000 - 51 + 1 - 2000) / c.total_kmers[51], abs=0.005)

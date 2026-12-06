@@ -105,7 +105,8 @@ function stats(x, y, f, p, k) {
   const n = x.length;
   let rs = 0, mean = y.reduce((a, b) => a + b, 0) / n, tss = 0;
   for (let i = 0; i < n; i++) { const r = y[i] - f(x[i], p); rs += r * r; tss += (y[i] - mean) ** 2; }
-  const aicc = n * Math.log(rs / n) + 2 * k + (2 * k * (k + 1)) / Math.max(n - k - 1, 1);
+  const kk = k + 1;  // the residual variance counts as a parameter, as in kplex/model.py
+  const aicc = n * Math.log(rs / n) + 2 * kk + (2 * kk * (kk + 1)) / Math.max(n - kk - 1, 1);
   return { rss: rs, R2: 1 - rs / tss, AICc: aicc, RMSE: Math.sqrt(rs / n) };
 }
 

@@ -21,7 +21,9 @@ from pathlib import Path
 
 import pandas as pd
 
-DEFAULT_CHROM_REGEX = r"(?i)chromosome|\bchr\b|\bLG\d|linkage group"
+# NCBI-style descriptions ("... chromosome 3"), UCSC/T2T/TAIR-style names (chr1, Chr1, chrX; not chrM, chrUn or
+# chr1_..._random) and linkage groups
+DEFAULT_CHROM_REGEX = r"(?i)chromosome|\bchr(?:\d+|[XYZW])?\b|\bLG\d|linkage group"
 
 
 # ----------------------------------------------------------------------------- helpers
@@ -196,22 +198,22 @@ def _run_fastk(fasta: Path, kplex_bin: str, k_range: str, h_range: str,
 
 def _run_kmc(fasta: Path, kmc_bin: str, k_range: str, threads: int,
              out_csv: Path, workdir: Path, verbose: bool) -> None:
-    kmc_tools = str(Path(kmc_bin).parent / "kmc_tools") if Path(kmc_bin).parent.name else "kmc_tools"
     rows = []
     for k in parse_k_range(k_range):
         db = workdir / f"kmc_k{k}"
         tmp = workdir / f"kmc_tmp_k{k}"
         tmp.mkdir(parents=True, exist_ok=True)
-        subprocess.run([kmc_bin, f"-k{k}", f"-t{threads}", "-ci1", "-cs1000000000",
-                        "-fm", str(fasta), str(db), str(tmp)],
-                       check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        info = subprocess.run([kmc_tools, "info", str(db)], capture_output=True, text=True, check=True)
-        total = unique = 0
-        for line in info.stdout.splitlines():
-            if "Total no. of k-mers" in line:
-                total = int(line.split(":")[1].strip())
-            elif "Total no. of unique k-mers" in line:
+        # kmc prints its counts at the end of the run ("Stats:"); with -ci1 every distinct canonical k-mer is counted
+        run = subprocess.run([kmc_bin, f"-k{k}", f"-t{threads}", "-ci1", "-cs1000000000",
+                              "-fm", str(fasta), str(db), str(tmp)], check=True, capture_output=True, text=True)
+        total = unique = None
+        for line in run.stdout.splitlines():
+            if "No. of unique counted k-mers" in line:
                 unique = int(line.split(":")[1].strip())
+            elif "Total no. of k-mers" in line:
+                total = int(line.split(":")[1].strip())
+        if unique is None or total is None:
+            raise RuntimeError(f"could not read the k-mer counts from the kmc output at k = {k}:\n{run.stdout[-600:]}")
         rows.append(dict(k=k, unique_kmers=unique, total_kmers=total,
                          fraction_unique=(unique / total if total else 0.0)))
         for f in db.parent.glob(f"{db.name}*"):

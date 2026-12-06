@@ -8,6 +8,7 @@ dist/
 
 # kplex outputs
 *.kplex.csv
+!tests/data/*.kplex.csv
 *.theoretical.csv
 *.fit.json
 

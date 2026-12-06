@@ -121,7 +121,8 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--no-theoretical", action="store_true", help="skip theoretical-fraction CSV")
     r.add_argument("--sketch", type=int, nargs="?", const=15, default=None, metavar="N",
                    help="count only N k values (default 15) on a size-anchored schedule instead of every k in -k; "
-                        "about ten times faster, median parameter drift about 2%% at N = 15")
+                        "several times faster (8 min against 54 min on a human genome), median parameter drift about 1%% "
+                        "at N = 15")
     r.add_argument("--fit", action="store_true", help="also fit the curve (see --model)")
     r.add_argument("--model", choices=MODELS, default="kplexity",
                    help="kplexity (default, 5 parameters) or gamma (6: divergence varies across copies)")
