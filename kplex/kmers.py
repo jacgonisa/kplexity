@@ -28,11 +28,32 @@ DEFAULT_CHROM_REGEX = r"(?i)chromosome|\bchr(?:\d+|[XYZW])?\b|\bLG\d|linkage gro
 
 # ----------------------------------------------------------------------------- helpers
 def parse_k_range(k_range: str) -> list[int]:
-    """'start:end:step' or an explicit comma list ('5,7,11,...')."""
-    if "," in k_range or ":" not in k_range:
-        return sorted({int(x) for x in k_range.split(",") if x.strip()})
-    a, b, c = k_range.split(":")
-    return list(range(int(a), int(b) + 1, int(c)))
+    """'start:end:step' (or 'start:end', step 1), an explicit comma list ('5,7,11,...') or a single k."""
+    bad = SystemExit(f"-k: cannot read {k_range!r}; give start:end:step (5:151:1), start:end, or a comma list of "
+                     "positive integers (21,31,51)")
+    try:
+        if ":" in k_range and "," not in k_range:
+            parts = [int(x) for x in k_range.split(":")]
+            if len(parts) == 2:
+                parts.append(1)
+            a, b, c = parts
+            ks = list(range(a, b + 1, c)) if c > 0 else []
+        else:
+            ks = sorted({int(x) for x in k_range.split(",") if x.strip()})
+    except ValueError:
+        raise bad from None
+    if not ks or min(ks) < 1:
+        raise bad
+    return ks
+
+
+def normalise_k(k_range: str) -> str:
+    """The same k values in a form Kplex reads: start:end:step when they are evenly spaced, else a comma list."""
+    ks = parse_k_range(k_range)
+    step = ks[1] - ks[0] if len(ks) > 1 else 1
+    if all(b - a == step for a, b in zip(ks, ks[1:])):
+        return f"{ks[0]}:{ks[-1]}:{step}"
+    return ",".join(map(str, ks))
 
 
 # Where the conda package installs Kplex: outside bin/, because on a case-insensitive file system (macOS) the
@@ -235,6 +256,7 @@ def compute_curve(fasta: str, out_prefix: str, k_range: str = "5:151:1",
     fasta = Path(fasta)
     if not fasta.exists():
         raise SystemExit(f"FASTA not found: {fasta}")
+    k_range = normalise_k(k_range)
     out_prefix = Path(out_prefix)
     out_prefix.parent.mkdir(parents=True, exist_ok=True)
     tool, binpath = find_counter(tool, kplex_bin, kmc_bin)

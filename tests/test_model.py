@@ -8,7 +8,7 @@ import pytest
 from kplex import model as M
 from kplex.cli import main
 from kplex import sketch as SK
-from kplex.kmers import parse_k_range
+from kplex.kmers import normalise_k, parse_k_range
 
 DATA = Path(__file__).parent / "data"
 K = np.arange(5, 152, dtype=float)
@@ -91,6 +91,25 @@ def test_size_anchored_sketch_recovers_full_fit():
 def test_parse_k_list():
     assert parse_k_range("5:11:3") == [5, 8, 11]
     assert parse_k_range("5,12,14,151") == [5, 12, 14, 151]
+    assert parse_k_range("5:8") == [5, 6, 7, 8]
+    assert parse_k_range("21") == [21]
+    assert normalise_k("5:150:2") == "5:149:2" and normalise_k("21") == "21:21:1" and normalise_k("5:8") == "5:8:1"
+    assert normalise_k("31,21") == "21:31:10" and normalise_k("5,12,14,151") == "5,12,14,151"
+    for bad in ("abc", "5:21:0", "21:5", "0:5", "5:6:7:8", ""):
+        with pytest.raises(SystemExit, match="-k: cannot read"):
+            parse_k_range(bad)
+
+
+def test_cli_bad_sketch_is_one_line(tmp_path):
+    with pytest.raises(SystemExit, match="at least 10 k values"):
+        main(["schedule", "--genome-bp", "1e8", "-n", "5"])
+
+
+def test_default_prefix():
+    from kplex.cli import _default_prefix
+    assert _default_prefix("/x/genome.fa.gz") == "genome" and _default_prefix("a.b.fasta") == "a.b"
+    assert _default_prefix("genome.kplex.csv") == "genome" and _default_prefix("genome.theoretical.csv") == "genome"
+    assert _default_prefix("curve.csv") == "curve"
 
 
 def test_cli_schedule(capsys):

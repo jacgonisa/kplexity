@@ -10,8 +10,15 @@ from . import __version__
 MODELS = ["kplexity", "gamma"]
 
 
-def _default_prefix(fasta: str) -> str:
-    stem = Path(fasta).name
+def _default_prefix(path: str) -> str:
+    """Output prefix from an input name: genome.fa.gz -> genome; genome.kplex.csv, genome.theoretical.csv -> genome."""
+    stem = Path(path).name
+    if stem.endswith(".csv"):
+        stem = stem[:-4]
+        for ext in (".kplex", ".theoretical"):
+            if stem.endswith(ext):
+                stem = stem[: -len(ext)]
+        return stem
     for ext in (".gz", ".fasta", ".fa", ".fna"):
         if stem.endswith(ext):
             stem = stem[: -len(ext)]
@@ -159,7 +166,10 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv=None) -> int:
     args = build_parser().parse_args(argv)
-    return args.func(args)
+    try:
+        return args.func(args)
+    except ValueError as e:                      # a bad option value (e.g. --sketch 5): one line, not a traceback
+        raise SystemExit(f"kplex {args.cmd}: {e}") from None
 
 
 if __name__ == "__main__":
