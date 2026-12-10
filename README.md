@@ -62,7 +62,7 @@ kplex run genome.fa -o mygenome --chromosomes-only --fit --plot -T 20
 ```
 
 Handy flags: `-k 5:151:1` (k range, or a comma list), `-T` (threads), `--chromosomes-only`
-(keep chromosome-scale sequences), `--tool fastk|kmc`, `--sketch` (below).
+(keep chromosome-scale sequences), `--tool fastk|tuna|kmc` (below), `--sketch` (below).
 
 ### Sketching: 15 k values instead of 147
 
@@ -83,6 +83,23 @@ Kplex counts several k values at once, as many as the thread budget (`-T`) and t
 needs about 11 GB on a human genome, so these CHM13 runs (`-T 20`) ran 11–13 jobs at a time and the full ladder peaked
 at 135 GB. With less memory Kplex runs fewer jobs at once and takes longer (one job at a time needs about 12 GB; calling
 `Kplex` directly, `-P 1` forces that).
+
+### Other counters: Tuna and KMC
+
+`--tool tuna` counts with [Tuna](https://github.com/vicLeva/tuna) (Levallois, Patro, Peterlongo and Pibiri, bioRxiv
+2026), one k at a time with every thread, in little memory. Tuna fixes k at compile time and its stock build (also the
+Bioconda package `tuna-kmer`) counts only odd k from 11 to 63 and k = 127, so build it once with every k of the ladder:
+
+```bash
+bash tools/build_tuna.sh ~/tuna-kplex          # k = 5-151; ~20 min, needs CMake and a C++20 compiler
+export TUNA_BIN=~/tuna-kplex/tuna
+kplex run genome.fa --tool tuna -T 20 --fit
+```
+
+Tuna's counts equal FastK's: on Col-CC (TAIR12) every distinct and total k-mer count matched at all 147 values of k.
+It ran the ladder in 5.6 min at 0.7 GB peak memory on a loaded shared node, against 2.0 min (20 FastK jobs in parallel,
+71 GB) or 4.4 min (one job at a time, 4.9 GB) for Kplex on a quiet one. `--tool kmc` counts with KMC
+(`conda install -c bioconda kmc`). Tuna is GPL-3.0; kplex only calls it as a separate program.
 
 ---
 

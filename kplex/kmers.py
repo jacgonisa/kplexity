@@ -1,7 +1,7 @@
 """k-mer counting engine for `kplex run`.
 
-Counts distinct vs total k-mers across a range of k using FASTK/Kplex (preferred)
-or KMC, then computes the k-plexity curve (fraction_unique = distinct / total) and
+Counts distinct vs total k-mers across a range of k using FASTK/Kplex (preferred),
+Tuna or KMC, then computes the k-plexity curve (fraction_unique = distinct / total) and
 the theoretical fraction (denominator = number of k-mer positions in the sequence).
 
 Curve CSV schema (matches the original pipeline):
@@ -71,8 +71,9 @@ def _compiled(path) -> bool:
         return False
 
 
-def find_counter(tool: str, kplex_bin: str | None, kmc_bin: str | None) -> tuple[str, str]:
-    """Resolve which counter to use. Returns (tool, binary_path)."""
+def find_counter(tool: str, kplex_bin: str | None, kmc_bin: str | None,
+                 tuna_bin: str | None = None) -> tuple[str, str]:
+    """Resolve which counter to use. Returns (tool, binary_path). Tuna is used only when asked for (--tool tuna)."""
     def _resolve_kplex():
         for cand in (kplex_bin, os.environ.get("KPLEX_BIN")):
             if cand and Path(cand).exists():
@@ -88,6 +89,12 @@ def find_counter(tool: str, kplex_bin: str | None, kmc_bin: str | None) -> tuple
                 return str(cand)
         return None
 
+    if tool == "tuna":
+        for cand in (tuna_bin, os.environ.get("TUNA_BIN"), shutil.which("tuna")):
+            if cand and (Path(cand).exists() or shutil.which(str(cand))):
+                return "tuna", str(cand)
+        raise SystemExit("tuna not found. Build it with every k of the ladder (tools/build_tuna.sh in the kplexity "
+                         "repository) and pass --tuna /path/to/tuna or set TUNA_BIN.")
     if tool in ("auto", "fastk"):
         kp = _resolve_kplex()
         if kp:
@@ -245,9 +252,42 @@ def _run_kmc(fasta: Path, kmc_bin: str, k_range: str, threads: int,
     pd.DataFrame(rows).to_csv(out_csv, index=False)
 
 
+TUNA_BUILD_HINT = ("Tuna compiles each k in: the stock build (and the Bioconda package tuna-kmer) counts only odd k "
+                   "from 11 to 63 and k = 127. Build one with every k of the ladder with tools/build_tuna.sh "
+                   "(kplexity repository), or use --tool fastk.")
+
+
+def _run_tuna(fasta: Path, tuna_bin: str, k_range: str, threads: int,
+              out_csv: Path, workdir: Path, verbose: bool) -> None:
+    """Tuna (Levallois et al. 2026), one k at a time with every thread; count-only mode (-co) prints the totals.
+    Canonical k-mers; N and other non-ACGT bases end a sequence, so total_kmers is the exact number of positions."""
+    rows = []
+    for k in parse_k_range(k_range):
+        tmp = workdir / f"tuna_k{k}"
+        tmp.mkdir(parents=True, exist_ok=True)
+        run = subprocess.run([tuna_bin, "-k", str(k), "-t", str(threads), "-co", "-hp", "-w", str(tmp),
+                              str(fasta), os.devnull], capture_output=True, text=True)
+        log = run.stdout + run.stderr
+        if run.returncode != 0:
+            if "not in this build" in log or "compiled for" in log or "Recompile" in log:
+                raise SystemExit(f"tuna cannot count k = {k}: {TUNA_BUILD_HINT}")
+            raise RuntimeError(f"tuna failed at k = {k} (exit {run.returncode}):\n{log[-600:]}")
+        got = dict(re.findall(r"^(total_kmers|unique_kmers):\s*(\d+)", log, flags=re.M))
+        if len(got) != 2:
+            raise RuntimeError(f"could not read the k-mer counts from the tuna output at k = {k}:\n{log[-600:]}")
+        total, unique = int(got["total_kmers"]), int(got["unique_kmers"])
+        rows.append(dict(k=k, unique_kmers=unique, total_kmers=total,
+                         fraction_unique=(unique / total if total else 0.0)))
+        shutil.rmtree(tmp, ignore_errors=True)
+        if verbose:
+            print(f"  [tuna k={k}] unique={unique} total={total}")
+    pd.DataFrame(rows).to_csv(out_csv, index=False)
+
+
 # ----------------------------------------------------------------------------- public API
 def compute_curve(fasta: str, out_prefix: str, k_range: str = "5:151:1",
                   tool: str = "auto", kplex_bin: str | None = None, kmc_bin: str | None = None,
+                  tuna_bin: str | None = None,
                   threads: int = 4, h_range: str = "1:10000000",
                   chromosomes_only: bool = False, chrom_regex: str = DEFAULT_CHROM_REGEX,
                   theoretical: bool = True, verbose: bool = False, sketch: int | None = None) -> dict:
@@ -259,7 +299,7 @@ def compute_curve(fasta: str, out_prefix: str, k_range: str = "5:151:1",
     k_range = normalise_k(k_range)
     out_prefix = Path(out_prefix)
     out_prefix.parent.mkdir(parents=True, exist_ok=True)
-    tool, binpath = find_counter(tool, kplex_bin, kmc_bin)
+    tool, binpath = find_counter(tool, kplex_bin, kmc_bin, tuna_bin)
 
     with tempfile.TemporaryDirectory(prefix="kplex_") as td:
         workdir = Path(td)
@@ -283,6 +323,8 @@ def compute_curve(fasta: str, out_prefix: str, k_range: str = "5:151:1",
         curve_csv = Path(f"{out_prefix}.kplex.csv")
         if tool == "fastk":
             _run_fastk(seq, binpath, k_range, h_range, threads, curve_csv, workdir, verbose)
+        elif tool == "tuna":
+            _run_tuna(seq, binpath, k_range, threads, curve_csv, workdir, verbose)
         else:
             _run_kmc(seq, binpath, k_range, threads, curve_csv, workdir, verbose)
 

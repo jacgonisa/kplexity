@@ -30,7 +30,7 @@ def cmd_run(a) -> int:
     prefix = a.out or _default_prefix(a.fasta)
     out = compute_curve(
         fasta=a.fasta, out_prefix=prefix, k_range=a.k, tool=a.tool,
-        kplex_bin=a.kplex, kmc_bin=a.kmc, threads=a.threads, h_range=a.h,
+        kplex_bin=a.kplex, kmc_bin=a.kmc, tuna_bin=a.tuna, threads=a.threads, h_range=a.h,
         chromosomes_only=a.chromosomes_only, chrom_regex=a.chrom_regex or DEFAULT_CHROM_REGEX,
         theoretical=not a.no_theoretical, verbose=a.verbose, sketch=a.sketch)
     print(f"[kplex run] tool={out['tool']}  curve -> {out['curve']}")
@@ -118,9 +118,12 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("fasta", help="input genome FASTA (.fa/.fasta/.fna, optionally .gz)")
     r.add_argument("-o", "--out", help="output prefix (default: FASTA name)")
     r.add_argument("-k", "--k", default="5:151:1", help="k values: start:end:step (default 5:151:1) or a comma list")
-    r.add_argument("--tool", choices=["auto", "fastk", "kmc"], default="auto")
+    r.add_argument("--tool", choices=["auto", "fastk", "tuna", "kmc"], default="auto",
+                   help="k-mer counter: auto (FastK through Kplex, else KMC), fastk, tuna (a build with every k: "
+                        "tools/build_tuna.sh) or kmc")
     r.add_argument("--kplex", help="path to FASTK/Kplex (else $KPLEX_BIN or PATH)")
     r.add_argument("--kmc", help="path to kmc (else $KMC_BIN or PATH)")
+    r.add_argument("--tuna", help="path to tuna (else $TUNA_BIN or PATH)")
     r.add_argument("-T", "--threads", type=int, default=4)
     r.add_argument("--h", default="1:10000000", help="FASTK histogram range (default 1:10000000)")
     r.add_argument("--chromosomes-only", action="store_true", help="keep only chromosome-scale sequences")

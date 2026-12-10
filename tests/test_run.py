@@ -74,3 +74,23 @@ def test_kmc_counts_match_exact_positions(tmp_path):
         assert c.total_kmers[k] == sum(L - k + 1 for L in runs if L >= k)
     assert 0 < c.unique_kmers[51] < c.total_kmers[51]
     assert c.fraction_unique[51] == pytest.approx(1 - (40_000 - 51 + 1 - 2000) / c.total_kmers[51], abs=0.005)
+
+
+def test_tuna_counts_match_fastk(tmp_path):
+    """--tool tuna gives the same distinct and total k-mers as FastK (k values of the stock Tuna build)."""
+    import os
+    import shutil
+    tuna = os.environ.get("TUNA_BIN") or shutil.which("tuna")
+    if not tuna:
+        pytest.skip("tuna not installed (tools/build_tuna.sh)")
+    runs = toy_fasta(tmp_path / "toy.fa")
+    ks = "13,21,51"
+    assert main(["run", str(tmp_path / "toy.fa"), "-o", str(tmp_path / "tu"), "-k", ks, "--tool", "tuna",
+                 "--tuna", tuna, "-T", "2"]) == 0
+    t = pd.read_csv(tmp_path / "tu.kplex.csv").set_index("k")
+    for k in (13, 21, 51):
+        assert t.total_kmers[k] == sum(L - k + 1 for L in runs if L >= k)
+    _kplex_or_skip()
+    assert main(["run", str(tmp_path / "toy.fa"), "-o", str(tmp_path / "fk"), "-k", ks, "--tool", "fastk", "-T", "2"]) == 0
+    f = pd.read_csv(tmp_path / "fk.kplex.csv").set_index("k")
+    assert (t.unique_kmers == f.unique_kmers).all() and (t.total_kmers == f.total_kmers).all()
