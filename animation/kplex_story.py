@@ -76,7 +76,7 @@ class KplexStory(Scene):
     # ------------------------------------------------------------------ 1. title
     def title_card(self):
         title = Text("k-plexity", font="sans-serif", weight=BOLD, color=CYAN).scale(1.9)
-        sub = Text("the fraction of unique k-mers, across k",
+        sub = Text("the fraction of distinct k-mers, across k",
                    font="sans-serif", color=GREY).scale(0.55)
         sub.next_to(title, DOWN, buff=0.35)
         self.play(Write(title), run_time=1.2)
@@ -88,7 +88,7 @@ class KplexStory(Scene):
 
     # ------------------------------------------------------------------ 2. concept
     def concept(self):
-        q = Text("How unique are a genome's k-mers?",
+        q = Text("How many of a genome's k-mers are distinct?",
                  font="sans-serif", color=WHITE).scale(0.6).next_to(self.header, DOWN, buff=0.5)
         self.play(FadeIn(q, shift=UP * 0.2))
 
@@ -111,15 +111,15 @@ class KplexStory(Scene):
             self.play(win.animate.move_to(letters[start:start + k].get_center()), run_time=0.22)
         rep1 = SurroundingRectangle(letters[0:k], color=CORAL, buff=0.06, corner_radius=0.05)
         rep2 = SurroundingRectangle(letters[7:7 + k], color=CORAL, buff=0.06, corner_radius=0.05)
-        flag = Text("same k-mer seen twice → not unique",
+        flag = Text("same k-mer seen twice → counted once",
                     font="sans-serif", color=CORAL).scale(0.5).next_to(letters, DOWN, buff=0.5)
         self.play(FadeOut(win), Create(rep1), Create(rep2), FadeTransform(cap, flag))
         self.wait(0.6)
 
         takeaway = VGroup(
-            Text("small k  →  many shared k-mers  →  low uniqueness",
+            Text("small k  →  the same k-mers recur  →  few are distinct",
                  font="sans-serif", color=CORAL).scale(0.5),
-            Text("large k  →  k-mers become unique  →  high uniqueness",
+            Text("large k  →  k-mers stop recurring  →  most are distinct",
                  font="sans-serif", color=GREEN).scale(0.5),
         ).arrange(DOWN, buff=0.25).next_to(letters, DOWN, buff=0.5)
         self.play(FadeOut(flag), FadeIn(takeaway[0]))
@@ -130,7 +130,7 @@ class KplexStory(Scene):
     # ------------------------------------------------------- 2b. how it's calculated
     def definition(self):
         # the formula, right under the header
-        formula = Text("fraction unique  =  U / T", font="sans-serif",
+        formula = Text("fraction distinct  =  U / T", font="sans-serif",
                        weight=BOLD, color=WHITE).scale(0.8).next_to(self.header, DOWN, buff=0.45)
         self.play(Write(formula), run_time=1.0)
         defs = VGroup(
@@ -198,7 +198,7 @@ class KplexStory(Scene):
             ticks.add(t)
         xlab = Text("k-mer length  k", font="sans-serif", color=GREY).scale(0.5)
         xlab.next_to(ax.x_axis, DOWN, buff=0.38)
-        ylab = Text("fraction unique  (U / T)", font="sans-serif", color=GREY).scale(0.5)
+        ylab = Text("fraction distinct  (U / T)", font="sans-serif", color=GREY).scale(0.5)
         ylab.rotate(PI / 2).next_to(ax.y_axis, LEFT, buff=0.5)
         self.play(Create(ax), FadeIn(ticks), FadeIn(xlab), FadeIn(ylab))
         self.ticks = ticks
@@ -291,7 +291,7 @@ class KplexStory(Scene):
             return VGroup(c, d)
 
         rows = VGroup(
-            cmd("kplex run", "FASTA  →  k-plexity curve  (FastK / KMC; --sketch: 15 k)", CYAN),
+            cmd("kplex run", "FASTA  →  k-plexity curve  (FastK, Tuna or KMC; --sketch: 15 k)", CYAN),
             cmd("kplex fit", "curve  →  A, S, divergence, k₀  (kplexity model)", AMBER),
             cmd("kplex plot", "curve + fit  →  figure", GREEN),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.55).move_to(ORIGIN)

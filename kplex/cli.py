@@ -110,7 +110,7 @@ def cmd_plot(a) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(prog="kplex", description="k-plexity: unique-k-mer genome QC")
+    p = argparse.ArgumentParser(prog="kplex", description="k-plexity: the fraction of distinct k-mers against k, from a genome assembly")
     p.add_argument("--version", action="version", version=f"kplex {__version__}")
     sub = p.add_subparsers(dest="cmd", required=True)
 

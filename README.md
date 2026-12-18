@@ -1,6 +1,6 @@
 # k-plexity
 
-**k-plexity is the fraction of unique *k*-mers in a genome assembly, as a function of *k*.**
+**k-plexity is the fraction of distinct *k*-mers in a genome assembly, as a function of *k*.**
 
 For each *k*, `kplex` counts the distinct *k*-mers in the assembly (`U`) and the total number of
 *k*-mers (`T`); the curve is `U/T` over *k* = 5–151. It uses the assembly only — no reads, no

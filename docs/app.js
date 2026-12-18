@@ -141,7 +141,7 @@ function layout() {
     paper_bgcolor: bgColor(), plot_bgcolor: bgColor(),
     margin: { l: 58, r: labelled ? 80 : 12, t: 30, b: 50 },
     xaxis: { title: "k", range: [0, 155], gridcolor: grid, zeroline: false },
-    yaxis: { title: "fraction of unique k-mers", range: [0, 1.02], gridcolor: grid, zeroline: false },
+    yaxis: { title: "fraction of distinct k-mers", range: [0, 1.02], gridcolor: grid, zeroline: false },
     legend: { orientation: "h", y: -0.18, font: { size: 11 } },
     shapes, annotations: ann, hovermode: "closest",
   };

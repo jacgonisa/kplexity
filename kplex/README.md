@@ -1,6 +1,6 @@
 # kplex — k-plexity CLI
 
-Fraction of unique k-mers vs *k*: a fast genome repeat-landscape QC metric.
+Fraction of distinct k-mers vs *k*: a fast genome repeat-landscape QC metric.
 Three commands: **`run`** (FASTA → curve), **`fit`** (curve → model parameters), **`plot`** (curve → figure).
 
 ## Install

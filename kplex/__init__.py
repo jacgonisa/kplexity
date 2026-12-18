@@ -1,4 +1,4 @@
-"""k-plexity: the fraction of unique k-mers vs k, straight from an assembly.
+"""k-plexity: the fraction of distinct k-mers vs k, straight from an assembly.
 
 Three commands:
   kplex run   FASTA -> k-plexity curve CSV (via FASTK/Kplex or KMC)
